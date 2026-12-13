@@ -27,6 +27,17 @@
     gap: 1.5rem;
 }
 
+.session-loading-spinner {
+    animation: session-loading-spin 1.2s linear infinite;
+    transform-origin: center;
+}
+
+@keyframes session-loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .session-overlay-close-btn {
     position: absolute;
     top: 1.5rem;
@@ -418,14 +429,14 @@
 }
 
 .control-btn.hand-btn:hover {
-    background: rgba(245, 158, 11, 0.28);
+    background: rgba(253, 230, 138, 0.18);
 }
 
 .control-btn.hand-btn.active {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(249, 115, 22, 0.92));
-    border-color: rgba(251, 191, 36, 0.92);
-    color: #111827;
-    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.3), 0 12px 24px rgba(249, 115, 22, 0.24);
+    background: rgba(253, 230, 138, 0.24);
+    border-color: rgba(253, 230, 138, 0.55);
+    color: #fef3c7;
+    box-shadow: 0 0 0 1px rgba(253, 230, 138, 0.12), 0 6px 16px rgba(253, 230, 138, 0.08);
 }
 
 .hand-btn-emoji {
@@ -1580,15 +1591,15 @@
 }
 
 .video-tile.hand-raised {
-    border-color: rgba(251, 191, 36, 0.72);
-    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.22),
-                0 0 24px rgba(245, 158, 11, 0.18);
+    border-color: rgba(220, 198, 150, 0.6);
+    box-shadow: 0 0 0 1px rgba(220, 198, 150, 0.12),
+                0 0 20px rgba(220, 198, 150, 0.1);
 }
 
 .video-tile.hand-raised-therapist-view {
-    border-color: rgba(251, 191, 36, 0.95);
-    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.38),
-                0 0 32px rgba(245, 158, 11, 0.28);
+    border-color: rgba(220, 198, 150, 0.75);
+    box-shadow: 0 0 0 1px rgba(220, 198, 150, 0.18),
+                0 0 24px rgba(220, 198, 150, 0.12);
 }
 
 /* Video container inside tile */
@@ -1688,11 +1699,11 @@
     gap: 0.35rem;
     padding: 0.3rem 0.62rem;
     border-radius: 999px;
-    background: rgba(120, 53, 15, 0.86);
-    color: #fde68a;
+    background: rgba(91, 81, 61, 0.94);
+    color: #f7edda;
     font-size: 0.68rem;
     font-weight: 700;
-    border: 1px solid rgba(251, 191, 36, 0.34);
+    border: 1px solid rgba(220, 198, 150, 0.4);
     backdrop-filter: blur(6px);
 }
 
@@ -1748,11 +1759,11 @@
     align-items: center;
     padding: 0.18rem 0.48rem;
     border-radius: 999px;
-    background: rgba(245, 158, 11, 0.2);
-    color: #fde68a;
+    background: rgba(91, 81, 61, 0.85);
+    color: #f7edda;
     font-size: 0.68rem;
     font-weight: 700;
-    border: 1px solid rgba(251, 191, 36, 0.28);
+    border: 1px solid rgba(220, 198, 150, 0.3);
 }
 
 .session-hand-summary-badge {
@@ -1761,8 +1772,8 @@
     gap: 0.35rem;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(245, 158, 11, 0.16);
-    color: #f59e0b;
+    background: rgba(220, 198, 150, 0.16);
+    color: #e7d6b3;
     font-weight: 700;
 }
 
@@ -2087,7 +2098,7 @@
 
     .video-grid {
         gap: 3px;
-        padding: 3px;
+        padding: var(--session-header-safe-space) 3px calc(var(--session-controls-safe-space) + 3px);
     }
 
     .video-stage-layout {

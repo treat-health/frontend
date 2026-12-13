@@ -94,7 +94,6 @@ export function connectSocket(handlers?: SocketEventHandlers): Socket | null {
             updateSocketHandlers(handlers);
         }
         if (!socket.connected) {
-            socket.auth = { token };
             socket.connect();
         }
         return socket;
@@ -107,7 +106,9 @@ export function connectSocket(handlers?: SocketEventHandlers): Socket | null {
 
     // Create socket connection
     socket = io(SOCKET_URL, {
-        auth: { token },
+        // Read the latest token on every handshake, including automatic reconnects.
+        // HTTP requests may have refreshed it since this socket was created.
+        auth: (authenticate) => authenticate({ token: tokenStorage.getAccessToken() }),
         transports: ['polling', 'websocket'], // Default order is safer for VPS Nginx reverse proxies
         reconnection: true,
         reconnectionDelay: 1000,

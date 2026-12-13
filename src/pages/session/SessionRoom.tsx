@@ -4,6 +4,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { Video, VideoOff, Mic, MicOff, PhoneOff, Users, Loader2, PanelRight, X, Info, CheckCircle, Clock, Search, LayoutGrid, Focus } from 'lucide-react';
 import api from '../../lib/api';
 import { connectSocket, getSocket } from '../../lib/socket';
+import { maintainSessionRoom } from '../../lib/sessionRoomSocket';
 import toast from 'react-hot-toast';
 import { useAttentionMonitor, type AttentionRoomAdapter } from '../../hooks/useAttentionMonitor';
 import './SessionRoom.css';
@@ -565,7 +566,7 @@ function renderPreJoinStage(params: {
         return (
             <div className="session-room-loading">
                 {onCloseOverlay()}
-                <Loader2 className="animate-spin" size={48} />
+                <Loader2 className="session-loading-spinner" size={48} aria-hidden="true" />
                 <p>Preparing secure session environment...</p>
             </div>
         );
@@ -3234,10 +3235,6 @@ export default function SessionRoom() {
         const socket = getSocket() ?? connectSocket();
         if (!socket) return;
 
-        const roomId = `video:${id}`;
-        const participantId = user.id;
-        const participantName = userName || localParticipantBaseName || 'Participant';
-
         const handleHandState = (payload: SessionRaisedHandPayload) => {
             if (payload.sessionId !== id) return;
 
@@ -3266,21 +3263,20 @@ export default function SessionRoom() {
             announcedRaisedHandsRef.current = new Set(sortedHands.map((hand) => hand.userId));
         };
 
-        socket.emit('webrtc:join', {
-            roomId,
-            participantId,
-            participantName,
-        });
+        const handleHandError = (payload: { sessionId: string; message: string }) => {
+            if (payload.sessionId === id) toast.error(payload.message);
+        };
+
         socket.on('session:hand_state', handleHandState);
+        socket.on('session:hand_error', handleHandError);
+        const leaveRoom = maintainSessionRoom(socket, id);
 
         return () => {
-            socket.emit('webrtc:leave', {
-                roomId,
-                participantId,
-            });
+            leaveRoom();
             socket.off('session:hand_state', handleHandState);
+            socket.off('session:hand_error', handleHandError);
         };
-    }, [id, isInRoom, localParticipantBaseName, roleInSession, user?.id, userName]);
+    }, [id, isInRoom, roleInSession, user?.id]);
 
     useEffect(() => {
         if (connectionState !== 'FAILED' || joinState === 'COMPLETED' || isMultiTabBlocked || retryAttempt >= AUTO_RETRY_MAX_ATTEMPTS) {
@@ -3494,6 +3490,12 @@ export default function SessionRoom() {
     // Algorithm: iterate all possible column counts and pick the one that
     // maximises the actual rendered tile area (tile width × tile height).
     useLayoutEffect(() => {
+        // Keep small rooms on the responsive CSS layouts. In particular, a
+        // one-column measurement must not override the two-person desktop grid.
+        if (visibleTileCount <= 3) {
+            setGridStyle({});
+            return;
+        }
         const container = videoGridRef.current;
         if (!container || isTwoParticipantGroupLayout || shouldRenderSpotlightLayout) return;
 
@@ -3548,7 +3550,7 @@ export default function SessionRoom() {
 
         return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [visibleTileCount, isTwoParticipantGroupLayout, shouldRenderSpotlightLayout]);
+    }, [visibleTileCount, isTwoParticipantGroupLayout, shouldRenderSpotlightLayout, isLoading, joinState]);
 
     // Active speaker detection via audio level analysis
     useEffect(() => {
@@ -3830,14 +3832,13 @@ export default function SessionRoom() {
         if (!id || !user?.id || !canCurrentUserRaiseHand) return;
 
         const socket = getSocket() ?? connectSocket();
-        if (!socket) {
-            toast.error('Live hand controls are not available right now.');
+        if (!socket?.connected) {
+            toast.error('Live hand controls are reconnecting. Please try again in a moment.');
             return;
         }
 
         socket.emit(localHandRaised ? 'session:hand_lower' : 'session:hand_raise', {
             sessionId: id,
-            userId: user.id,
         });
     };
 
@@ -4295,6 +4296,8 @@ export default function SessionRoom() {
                             className={`control-btn hand-btn ${localHandRaised ? 'active' : ''}`}
                             onClick={toggleRaisedHand}
                             title={localHandRaised ? 'Lower Hand' : 'Raise Hand'}
+                            aria-label={localHandRaised ? 'Lower Hand' : 'Raise Hand'}
+                            aria-pressed={localHandRaised}
                         >
                             <span className="hand-btn-emoji" aria-hidden="true">✋</span>
                         </button>

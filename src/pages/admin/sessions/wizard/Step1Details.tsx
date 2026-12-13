@@ -448,15 +448,15 @@ export default function Step1Details({ scope = 'admin' }: Step1DetailsProps) {
   const showingTo = totalClients === 0 ? 0 : Math.min(page * pageSize, totalClients);
 
   return (
-    <div className="wizard-step-content animate-fade-in" style={{ overflow: 'hidden', position: 'relative' }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 20 }}>
+    <div className="wizard-step-content wizard-participants-step animate-fade-in" style={{ position: 'relative' }}>
+      <div className="wizard-participants-heading">
           <h3 style={{ margin: 0, color: 'var(--gray-900)' }}>Session Details</h3>
           <p style={{ margin: 0, color: 'var(--gray-600)', fontSize: 14 }}>{isTherapistScope ? 'Select your assigned clients and the type of session.' : 'Select the therapist, clients, and type of session.'}</p>
       </div>
 
-      <div style={{ display: 'flex', gap: 24, flex: 1, overflow: 'hidden' }}>
+      <div className="wizard-participants-columns">
           {/* Left Column - Fixed inputs */}
-          <div style={{ flex: 1, overflowY: 'auto', paddingRight: 8 }}>
+          <div className="wizard-participants-settings">
               <div className="wizard-form-group">
                   <label htmlFor="wizard-session-type">Session Type</label>
                   <select id="wizard-session-type" className="wizard-select" value={type} onChange={(e) => setType(e.target.value as any)}>
@@ -531,7 +531,7 @@ export default function Step1Details({ scope = 'admin' }: Step1DetailsProps) {
           </div>
 
           {/* Right Column - Client Search Table */}
-          <div style={{ flex: 1.2, borderLeft: '1px solid var(--gray-200)', paddingLeft: 24, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          <div className="wizard-participants-picker">
              <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--gray-800)', marginBottom: 8, display: 'flex', justifyContent: 'space-between', flexShrink: 0 }}>
               <span>Select Client(s)</span>
               <span style={{display: 'flex', alignItems: 'center', gap: 8, color: 'var(--gray-500)', fontWeight: 400}}>
@@ -560,7 +560,7 @@ export default function Step1Details({ scope = 'admin' }: Step1DetailsProps) {
                  />
              </div>
 
-             <div style={{ flex: 1, overflowY: 'auto', border: '1px solid var(--gray-200)', borderRadius: 8, minHeight: 0, background: 'var(--bg-surface)' }}>
+             <div className="wizard-client-list">
               {renderClientListContent({
                 selectedState,
                 clientError,
